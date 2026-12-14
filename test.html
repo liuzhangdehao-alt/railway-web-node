@@ -2,7 +2,6 @@
 <script>
 const UUID='a7c9e2b4-8f31-4d6a-b5e0-9c1f2a3d4e5f';
 const NODES=[['US','railway-web-node-production.up.railway.app'],['SG','node-sg-production-6955eebd.up.railway.app']];
-const SUB='dmxlc3M6Ly9hN2M5ZTJiNC04ZjMxLTRkNmEtYjVlMC05YzFmMmEzZDRlNWZAcnFpbHdheS13ZWItbm9kZS1wcm9kdWN0aW9uLnVwLnJhaWx3YXkuYXBwOjQ0Mz9lbmNyeXB0aW9uPW5vbmUmc2VjdXJpdHk9dGxzJnNuaT1yYWlsd2F5LXdlYi1ub2RlLXByb2R1Y3Rpb24udXAucmFpbHdheS5hcHAmZnA9Y2hyb21lJnR5cGU9d3MmaG9zdD1yYWlsd2F5LXdlYi1ub2RlLXByb2R1Y3Rpb24udXAucmFpbHdheS5hcHAmcGF0aD0lMkZ3cyMlRTclQkElOEUlRTUlOUIlQkQlRTglOEUlODIlRTclODIlQUMKdmxlc3M6Ly9hN2M5ZTJiNC04ZjMxLTRkNmEtYjVlMC05YzFmMmEzZDRlNWZAbm9kZS1zZy1wcm9kdWN0aW9uLTY5NTVlZWJkLnVwLnJhaWx3YXkuYXBwOjQ0Mz9lbmNyeXB0aW9uPW5vbmUmc2VjdXJpdHk9dGxzJnNuaT1ub2RlLXNnLXByb2R1Y3Rpb24tNjk1NWVlYmQudXAucmFpbHdheS5hcHAmZnA9Y2hyb21lJnR5cGU9d3MmaG9zdD1ub2RlLXNnLXByb2R1Y3Rpb24tNjk1NWVlYmQudXAucmFpbHdheS5hcHAmcGF0aD0lMkZ3cyMlRTYlOTYlQjAlRTUlOUElQTAlRTUlOUElQTElRTglOEUlODIlRTclODIlQUM=';
 const out=document.getElementById('out');
 function log(s){out.textContent+='\n'+s;}
 function testNode(name,host){return new Promise((resolve,reject)=>{
@@ -29,9 +28,6 @@ function testNode(name,host){return new Promise((resolve,reject)=>{
 });}
 (async()=>{try{
  out.textContent='start';
- const decoded=atob(SUB);
- log('SUB decoded:');
- for(const line of decoded.split('\n'))log(decodeURIComponent(line));
  for(const [name,host] of NODES){const body=await testNode(name,host);const info=JSON.parse(body);log(name+' exit country='+info.country+' city='+info.city+' ip='+info.query);log(name+' exit json: '+body);}
  log('ALL TESTS PASSED');
 }catch(e){log('ERROR '+e.message);}})();
