@@ -1,0 +1,38 @@
+<!doctype html><meta charset=utf-8><title>node test</title><pre id=out>running...</pre>
+<script>
+const UUID='a7c9e2b4-8f31-4d6a-b5e0-9c1f2a3d4e5f';
+const NODES=[['US','railway-web-node-production.up.railway.app'],['SG','node-sg-production-6955eebd.up.railway.app']];
+const SUB='dmxlc3M6Ly9hN2M5ZTJiNC04ZjMxLTRkNmEtYjVlMC05YzFmMmEzZDRlNWZAcnFpbHdheS13ZWItbm9kZS1wcm9kdWN0aW9uLnVwLnJhaWx3YXkuYXBwOjQ0Mz9lbmNyeXB0aW9uPW5vbmUmc2VjdXJpdHk9dGxzJnNuaT1yYWlsd2F5LXdlYi1ub2RlLXByb2R1Y3Rpb24udXAucmFpbHdheS5hcHAmZnA9Y2hyb21lJnR5cGU9d3MmaG9zdD1yYWlsd2F5LXdlYi1ub2RlLXByb2R1Y3Rpb24udXAucmFpbHdheS5hcHAmcGF0aD0lMkZ3cyMlRTclQkElOEUlRTUlOUIlQkQlRTglOEUlODIlRTclODIlQUMKdmxlc3M6Ly9hN2M5ZTJiNC04ZjMxLTRkNmEtYjVlMC05YzFmMmEzZDRlNWZAbm9kZS1zZy1wcm9kdWN0aW9uLTY5NTVlZWJkLnVwLnJhaWx3YXkuYXBwOjQ0Mz9lbmNyeXB0aW9uPW5vbmUmc2VjdXJpdHk9dGxzJnNuaT1ub2RlLXNnLXByb2R1Y3Rpb24tNjk1NWVlYmQudXAucmFpbHdheS5hcHAmZnA9Y2hyb21lJnR5cGU9d3MmaG9zdD1ub2RlLXNnLXByb2R1Y3Rpb24tNjk1NWVlYmQudXAucmFpbHdheS5hcHAmcGF0aD0lMkZ3cyMlRTYlOTYlQjAlRTUlOUElQTAlRTUlOUElQTElRTglOEUlODIlRTclODIlQUM=';
+const out=document.getElementById('out');
+function log(s){out.textContent+='\n'+s;}
+function testNode(name,host){return new Promise((resolve,reject)=>{
+ const ws=new WebSocket('wss://'+host+'/ws');ws.binaryType='arraybuffer';
+ let chunks=[];
+ const timer=setTimeout(()=>reject(new Error(name+' timeout')),20000);
+ ws.onopen=()=>{
+  const target='ip-api.com';
+  const uuid=UUID.replace(/-/g,'').match(/../g).map(h=>parseInt(h,16));
+  const header=[0,...uuid,0,1,0,80,2,target.length,...target.split('').map(c=>c.charCodeAt(0))];
+  const req=new TextEncoder().encode('GET /json/ HTTP/1.0\r\nHost: ip-api.com\r\n\r\n');
+  const msg=new Uint8Array(header.length+req.length);msg.set(header);msg.set(req,header.length);
+  ws.send(msg);
+ };
+ ws.onmessage=ev=>{
+  chunks.push(new Uint8Array(ev.data));
+  const total=chunks.reduce((a,c)=>a+c.length,0);
+  const all=new Uint8Array(total);let o=0;for(const c of chunks){all.set(c,o);o+=c.length;}
+  const text=new TextDecoder().decode(all.slice(2));
+  const s=text.indexOf('{'),e=text.lastIndexOf('}');
+  if(s>=0&&e>s&&text.includes('"country"')){clearTimeout(timer);ws.close();resolve(text.slice(s,e+1));}
+ };
+ ws.onerror=()=>{clearTimeout(timer);reject(new Error(name+' ws error'));};
+});}
+(async()=>{try{
+ out.textContent='start';
+ const decoded=atob(SUB);
+ log('SUB decoded:');
+ for(const line of decoded.split('\n'))log(decodeURIComponent(line));
+ for(const [name,host] of NODES){const body=await testNode(name,host);const info=JSON.parse(body);log(name+' exit country='+info.country+' city='+info.city+' ip='+info.query);log(name+' exit json: '+body);}
+ log('ALL TESTS PASSED');
+}catch(e){log('ERROR '+e.message);}})();
+</script>
